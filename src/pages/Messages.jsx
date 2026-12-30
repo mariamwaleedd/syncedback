@@ -23,9 +23,11 @@ const Messages = ({ isCollapsed }) => {
     };
 
     const fetchData = async () => {
-        const { data: pending } = await supabase.from('testimonials').select('*').eq('type', 'pending');
-        const { data: approved } = await supabase.from('testimonials').select('*').eq('type', 'card');
-        const { data: contacts } = await supabase.from('contact_messages').select('*').order('created_at', { ascending: false });
+        const [{ data: pending }, { data: approved }, { data: contacts }] = await Promise.all([
+            supabase.from('testimonials').select('*').eq('type', 'pending'),
+            supabase.from('testimonials').select('*').eq('type', 'card'),
+            supabase.from('contact_messages').select('*').order('created_at', { ascending: false }),
+        ]);
         
         setPendingReviews(pending || []);
         setApprovedReviews(approved || []);

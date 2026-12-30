@@ -44,7 +44,7 @@ const ErrorPage = ({ type = "404" }) => {
                 </div>
 
                 <div className="error-action-btns">
-                    <button className="btn-go-home" onClick={() => navigate('/')}>
+                    <button className="btn-go-home" onClick={() => navigate('/dashboard')}>
                         <Home size={18} />
                         <span>Back to Dashboard</span>
                     </button>
