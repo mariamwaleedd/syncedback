@@ -1,31 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import SideMenu from './common/SideMenu';
 import NavBar from './common/NavBar';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import ForgetPass from './pages/ForgetPass';
-import ChoosePlatform from './pages/ChoosePlatform';
-import Analytics from './pages/Analytics';
-import Services from './pages/Services';
-import AboutPage from './pages/About';
-import MediaLibrary from './pages/MediaLibrary';
-import ManagePages from './pages/ManagePages';
-import UIElements from './pages/UIElements';
-import Messages from './pages/Messages';
-import ComposeMessage from './pages/ComposeMessage';
-import HelpPage from './pages/HelpPage';
-import Settings from './pages/Settings';
-import MessageDetail from './pages/MessageDetail';
-import Profile from './pages/Profile';
-import AddFeature from './pages/AddFeature';
-import AddPage from './pages/AddPage';
-import Activities from './pages/Activities';
-import Family from './pages/Family';
-import FamilyProfile from './pages/FamilyProfile';
-import ErrorPage from './pages/ErrorPage';
 import PreLoader from './common/PreLoader';
+
+const Home = lazy(() => import('./pages/Home'));
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const ForgetPass = lazy(() => import('./pages/ForgetPass'));
+const ChoosePlatform = lazy(() => import('./pages/ChoosePlatform'));
+const Analytics = lazy(() => import('./pages/Analytics'));
+const Services = lazy(() => import('./pages/Services'));
+const AboutPage = lazy(() => import('./pages/About'));
+const MediaLibrary = lazy(() => import('./pages/MediaLibrary'));
+const ManagePages = lazy(() => import('./pages/ManagePages'));
+const UIElements = lazy(() => import('./pages/UIElements'));
+const Messages = lazy(() => import('./pages/Messages'));
+const ComposeMessage = lazy(() => import('./pages/ComposeMessage'));
+const HelpPage = lazy(() => import('./pages/HelpPage'));
+const Settings = lazy(() => import('./pages/Settings'));
+const MessageDetail = lazy(() => import('./pages/MessageDetail'));
+const Profile = lazy(() => import('./pages/Profile'));
+const AddFeature = lazy(() => import('./pages/AddFeature'));
+const AddPage = lazy(() => import('./pages/AddPage'));
+const Activities = lazy(() => import('./pages/Activities'));
+const Family = lazy(() => import('./pages/Family'));
+const FamilyProfile = lazy(() => import('./pages/FamilyProfile'));
+const ErrorPage = lazy(() => import('./pages/ErrorPage'));
 
 const Routing = () => {
     const [isCollapsed, setIsCollapsed] = useState(false);
@@ -41,11 +42,13 @@ const Routing = () => {
     }, [location.pathname]);
 
     useEffect(() => {
-        setLoading(true);
-        const timer = setTimeout(() => {
-            setLoading(false);
-        }, 1200);
+        // Brand intro on first open only. Later pages show the loader just while they download.
+        const timer = setTimeout(() => setLoading(false), 1200);
         return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
     }, [location.pathname]);
 
     useEffect(() => {
@@ -62,7 +65,9 @@ const Routing = () => {
 
     const getPageTitle = (path) => {
         const routes = {
-            '/': 'Dashboard',
+            '/': 'Sign In',
+            '/dashboard': 'Dashboard',
+            '/compose-message': 'Compose Message',
             '/analytics': 'Analytics',
             '/services': 'Services',
             '/manage-pages': 'Manage Pages',
@@ -84,6 +89,7 @@ const Routing = () => {
         };
         
         if (path.startsWith('/messages/')) return 'Message Details';
+        if (path.startsWith('/family-profile/')) return 'Family Profile';
         return routes[path] || 'Synced Backend';
     };
 
@@ -115,6 +121,7 @@ const Routing = () => {
                     toggleNav={toggleNav}
                 />
             )}
+            <Suspense fallback={<PreLoader pageTitle={getPageTitle(location.pathname)} />}>
             <Routes>
                 <Route path="/" element={<Login />} />
                 <Route path="/dashboard" element={<Home isCollapsed={isCollapsed} />} />
@@ -142,6 +149,7 @@ const Routing = () => {
                 <Route path="/family-profile/:id" element={<FamilyProfile isCollapsed={isCollapsed} />} />
                 <Route path="*" element={<ErrorPage type="404" />} />
             </Routes>
+            </Suspense>
         </>
     );
 };

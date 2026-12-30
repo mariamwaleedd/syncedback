@@ -12,7 +12,7 @@ const notificationsArr = [
 ];
 
 const SEARCHABLE_PAGES = [
-  { id: 'dashboard', title: 'Dashboard', path: '/', type: 'Page' },
+  { id: 'dashboard', title: 'Dashboard', path: '/dashboard', type: 'Page' },
   { id: 'analytics', title: 'Analytics', path: '/analytics', type: 'Page' },
   { id: 'services', title: 'Services', path: '/services', type: 'Page' },
   { id: 'manage-pages', title: 'Manage Pages', path: '/manage-pages', type: 'Feature' },

@@ -64,20 +64,20 @@ const Analytics = ({ isCollapsed }) => {
 
     const fetchRecentData = async () => {
         // Query bilingual columns
-        const { data: pagesData } = await supabase
-            .from('pages')
-            .select('id, name_en, name_ar, path_en, path_ar, status')
-            .order('created_at', { ascending: false })
-            .limit(2);
-        
+        const [{ data: pagesData }, { data: servicesData }] = await Promise.all([
+            supabase
+                .from('pages')
+                .select('id, name_en, name_ar, path_en, path_ar, status')
+                .order('created_at', { ascending: false })
+                .limit(2),
+            supabase
+                .from('features')
+                .select('id, title_en, title_ar, category_en, category_ar')
+                .order('created_at', { ascending: false })
+                .limit(2),
+        ]);
+
         if (pagesData) setRecentPages(pagesData);
-        
-        const { data: servicesData } = await supabase
-            .from('features')
-            .select('id, title_en, title_ar, category_en, category_ar')
-            .order('created_at', { ascending: false })
-            .limit(2);
-        
         if (servicesData) setRecentServices(servicesData);
     };
 
